@@ -2,7 +2,7 @@ const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-
+const { upsertOrder } = require('./sheets');
 const TOKEN = process.env.BOT_TOKEN;
 const ADMIN = process.env.ADMIN_ID;
 const PORT = process.env.PORT || 3000;
@@ -43,13 +43,12 @@ async function saveOrder(o) {
 // Google Sheets hisobi (Apps Script veb-ilova): har o'zgarishda qatorni yangilaydi
 const HOLAT = ['Yuborildi', 'Qabul qilindi', 'Yo‘lda', 'Ish tugadi'];
 async function logSheet(o) {
-  if (!process.env.SHEETS_URL) return;
+  if (!process.env.GOOGLE_CREDENTIALS) return;
   try {
-    await fetch(process.env.SHEETS_URL, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ secret: process.env.SHEETS_SECRET, order: { id: o.id, ts: o.ts, mijoz: o.mijoz, usta: o.usta, kasb: o.kasb, item: o.item, price: o.price, holat: o.rej ? 'Rad etildi' : HOLAT[o.step], pay: o.pay, rate: o.rate } })
-    });
-  } catch (e) {}
+    const holat = o.rej ? 'Rad etildi' : HOLAT[o.step];
+    const komissiya = holat === 'Ish tugadi' ? Math.round(o.price * 0.10) : '';
+    await upsertOrder([o.ts, o.id, o.mijoz, o.usta, o.kasb, o.item, o.price, holat, o.rate || '', komissiya]);
+  } catch (e) { console.error('Sheets xato:', e.message); }
 }
 async function getOrder(id) { if (UP) { const v = await redis(['GET', 'o:' + id]); return v ? JSON.parse(v) : null; } return mem.o.get(id) || null; }
 async function addUserOrder(c, id) {
