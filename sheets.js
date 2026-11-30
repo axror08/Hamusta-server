@@ -37,11 +37,11 @@ async function appendRow(range, row) {
 async function upsertOrder(row) {
   const ids = await readRows('Buyurtmalar!B2:B');
   const idx = ids.findIndex(r => String(r[0]) === String(row[1]));
-  if (idx === -1) return appendRow('Buyurtmalar!A:J', row);
+  if (idx === -1) return appendRow('Buyurtmalar!A:M', row);
   const n = idx + 2;
   await sheets.spreadsheets.values.update({
     spreadsheetId: SPREADSHEET_ID,
-    range: `Buyurtmalar!A${n}:J${n}`,
+    range: `Buyurtmalar!A${n}:M${n}`,
     valueInputOption: 'USER_ENTERED',
     requestBody: { values: [row] },
   });
