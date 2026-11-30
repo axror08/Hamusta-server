@@ -47,7 +47,7 @@ async function logSheet(o) {
   try {
     const holat = o.rej ? 'Rad etildi' : HOLAT[o.step];
     const komissiya = holat === 'Ish tugadi' ? Math.round(o.price * 0.10) : '';
-    await upsertOrder([o.ts, o.id, o.mijoz, o.usta, o.kasb, o.item, o.price, holat, o.rate || '', komissiya]);
+await upsertOrder([o.ts, o.id, o.mijoz, o.usta, o.kasb, o.item, o.price, holat, o.rate || '', komissiya, o.ustaId || '', o.cust || '', o.addr || '']);
   } catch (e) { console.error('Sheets xato:', e.message); }
 }
 async function getOrder(id) { if (UP) { const v = await redis(['GET', 'o:' + id]); return v ? JSON.parse(v) : null; } return mem.o.get(id) || null; }
@@ -183,7 +183,7 @@ const server = http.createServer((req, res) => {
         await send(ADMIN, `⚠️ №${ord}: usta ${esc(usta.ism)} ga xabar yetmadi (usta botga Start bosmagan bo‘lishi mumkin).`);
         return reply(502, { ok: false });
       }
-      const rec = { id: ord, ts: new Date().toISOString(), mijoz: name + (user.username ? ' @' + user.username : ''), cust: user.id, cat: o.cat, item: o.item, price: Number(o.price) || 0, usta: usta.ism, kasb: usta.kasb, time: o.time, addr: o.addr, step: 0, rej: false, pay: null, rate: 0 };
+      const rec = { id: ord, ts: new Date().toISOString(), mijoz: name + (user.username ? ' @' + user.username : ''), cust: user.id, cat: o.cat, item: o.item, price: Number(o.price) || 0, usta: usta.ism, ustaId: usta.id, kasb: usta.kasb, time: o.time, addr: o.addr, step: 0, rej: false, pay: null, rate: 0 };
       await saveOrder(rec);
       await addUserOrder(user.id, ord);
       await send(ADMIN, `${text}\n\n👷 Usta: ${esc(usta.ism)}`);
